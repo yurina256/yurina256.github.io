@@ -19,7 +19,13 @@ const diaries = await getAllDiaries();
             <time datetime={diary.date}>{formatJapaneseDate(diary.date)}</time>
             <div class="diary-link-wrap">
               <a href={`/diary/${diary.slug}/`}>{diary.title}</a>
-              {diary.kind === 'encrypted' && <span class="diary-tag">[クイズ付き]</span>}
+              {
+                diary.kind === 'encrypted' && (
+                  <span class="diary-tag" title="クイズ付き" aria-label="クイズ付き">
+                    🔒
+                  </span>
+                )
+              }
             </div>
           </div>
         ))

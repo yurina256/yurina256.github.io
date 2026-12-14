@@ -68,11 +68,17 @@ function pickSingle(value?: string | string[]): string {
 
 function toIsoDate(raw?: string): string {
   if (!raw) return '1970-01-01';
-  const match = raw.match(/^\d{4}-\d{2}-\d{2}/);
-  if (match) return match[0];
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw.trim())) {
+    return raw.trim();
+  }
   const parsed = new Date(raw);
   if (Number.isNaN(parsed.getTime())) return '1970-01-01';
-  return parsed.toISOString().slice(0, 10);
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(parsed);
 }
 
 export function formatJapaneseDate(isoDate: string): string {
@@ -143,6 +149,17 @@ async function resolveDiaryItem(item: MicroCmsDiary): Promise<ResolvedDiary> {
 
 let cachedDiaries: Promise<ResolvedDiary[]> | null = null;
 
+const PINNED_SLUGS = new Set(['tutorial']);
+
+function sortDiaries(diaries: ResolvedDiary[]): ResolvedDiary[] {
+  return [...diaries].sort((a, b) => {
+    const aPinned = PINNED_SLUGS.has(a.slug);
+    const bPinned = PINNED_SLUGS.has(b.slug);
+    if (aPinned !== bPinned) return aPinned ? -1 : 1;
+    return b.date.localeCompare(a.date);
+  });
+}
+
 /**
  * microCMS から日記一覧を取得し、暗号化フラグが立っている記事はビルド時に暗号化する。
  * 環境変数が未設定の場合は、既存日記のフォールバックデータを返す。
@@ -157,7 +174,7 @@ export function getAllDiaries(): Promise<ResolvedDiary[]> {
       console.warn(
         '[diary] MICROCMS_SERVICE_DOMAIN / MICROCMS_API_KEY が未設定のため、フォールバック日記データを使用します。',
       );
-      return [...fallbackDiaries].sort((a, b) => b.date.localeCompare(a.date));
+      return sortDiaries(fallbackDiaries);
     }
 
     const client = createClient({ serviceDomain, apiKey });
@@ -169,7 +186,7 @@ export function getAllDiaries(): Promise<ResolvedDiary[]> {
     });
 
     const resolved = await Promise.all(items.map(resolveDiaryItem));
-    return resolved.sort((a, b) => b.date.localeCompare(a.date));
+    return sortDiaries(resolved);
   })();
 
   return cachedDiaries;
