@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const commandments = [
+  '異常性を誇らない',
+  '「私はお前らとは違う」はしばしば見当外れになることを自覚する',
+  '不完全だからといって投げない',
+  '《空きスロット》',
+  '《空きスロット》',
+  '《空きスロット》',
+  '《空きスロット》',
+  '《空きスロット》',
+  '《空きスロット》',
+  '《空きスロット》',
+];
+---
+
+<BaseLayout title="十戒">
+  <h1>十戒</h1>
+  <table class="retro-table commandments-table">
+    <tbody>
+      {
+        commandments.map((text, index) => (
+          <tr>
+            <td class="num">{index + 1}</td>
+            <td>{text}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</BaseLayout>
+
+<style>
+  .commandments-table td.num {
+    width: 3.5rem;
+    text-align: center;
+  }
+</style>

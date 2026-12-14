@@ -1,0 +1,31 @@
+---
+const currentPath = Astro.url.pathname;
+
+const navItems = [
+  { href: '/', label: 'トップ', className: 'sideLinkTop' },
+  { href: '/profile/', label: 'プロフィール', className: 'sideLinkProfile' },
+  { href: '/works/', label: '制作物(?)', className: 'sideLinkWorks' },
+  { href: '/diary/', label: '日記', className: 'sideLinkDiary' },
+  { href: '/links/', label: 'リンク集', className: 'sideLinkLinks' },
+  { href: '/reference/', label: '参考', className: 'sideLinkReference' },
+];
+
+function isActive(href: string): boolean {
+  if (href === '/') return currentPath === '/' || currentPath === '/index.html';
+  return currentPath.startsWith(href);
+}
+---
+
+<nav class="sidebar" aria-label="サイトメニュー">
+  <ul class="sidebar-list">
+    {
+      navItems.map((item) => (
+        <li class:list={['sideLink', item.className]}>
+          <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

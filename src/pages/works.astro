@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="制作物">
+  <h1>制作物(?)</h1>
+  <section class="work-item">
+    <h3>・misskey_334<span class="ended">(稼働終了)</span></h3>
+    <div class="content">
+      <img
+        class="work-screenshot"
+        src="/images/334_screenshot.png"
+        width="500"
+        alt="misskey_334 のスクリーンショット"
+      />
+      <div class="text_works">
+        <a href="https://misskey.io">misskey.io</a>上で334を集計するbotを運用(していました)<br />
+        バックエンド: Node.js<br />
+        <a href="https://github.com/yurina256/misskey_334">GitHub</a>
+        ←怒られそうなコードなのであんまり見ないでください。<br />
+        <br />
+        現在はtaichan氏作成のbot(<a href="https://misskey.io/@334_t">@334_t</a>)が稼働しています。
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ended {
+    color: #cc0000;
+  }
+
+  .work-screenshot {
+    width: min(100%, 500px);
+    height: auto;
+    flex: 0 1 500px;
+  }
+</style>

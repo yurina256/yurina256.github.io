@@ -1,0 +1,219 @@
+---
+interface Props {
+  quizLabel: string;
+  quizDifficulty?: string;
+  quizQuestion?: string;
+  quizImageUrl?: string;
+  ciphertext: string;
+  salt: string;
+  iterations: number;
+}
+
+const {
+  quizLabel,
+  quizDifficulty,
+  quizQuestion,
+  quizImageUrl,
+  ciphertext,
+  salt,
+  iterations,
+} = Astro.props;
+
+const headingText = quizDifficulty ? `${quizLabel} (難易度:${quizDifficulty})` : quizLabel;
+---
+
+<div
+  class="quiz-area"
+  data-encrypted-diary
+  data-ciphertext={ciphertext}
+  data-salt={salt}
+  data-iterations={String(iterations)}
+>
+  <p class="quiz-heading">{headingText}</p>
+
+  {quizQuestion && <p class="quiz-question">{quizQuestion}</p>}
+
+  {
+    quizImageUrl && (
+      <div>
+        <img class="quiz-img" src={quizImageUrl} alt="クイズ画像" />
+      </div>
+    )
+  }
+
+  <form class="quiz-form" data-quiz-form>
+    <label for="answer-input">答え(ひらがなで)：</label>
+    <input type="text" id="answer-input" data-answer-input size="24" autocomplete="off" />
+    <input type="submit" data-submit-btn value="解答" />
+  </form>
+
+  <div class="cipher-wrap">
+    <div class="cipher-box" data-cipher-box>{ciphertext}</div>
+  </div>
+</div>
+
+<script>
+  function normalizeInput(str: string): string {
+    return str
+      .trim()
+      .toLowerCase()
+      .replace(/[\u30a1-\u30f6]/g, (match) =>
+        String.fromCharCode(match.charCodeAt(0) - 0x60),
+      );
+  }
+
+  function base64ToUint8Array(base64: string): Uint8Array {
+    const binary = atob(base64.trim());
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  async function decryptMessage(
+    encryptedBase64: string,
+    keyword: string,
+    salt: string,
+    iterations: number,
+  ): Promise<string> {
+    try {
+      const raw = base64ToUint8Array(encryptedBase64);
+      if (raw.length < 17) return '';
+      const counter = raw.slice(0, 16);
+      const data = raw.slice(16);
+
+      const encoder = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey(
+        'raw',
+        encoder.encode(keyword),
+        'PBKDF2',
+        false,
+        ['deriveKey'],
+      );
+      const key = await crypto.subtle.deriveKey(
+        {
+          name: 'PBKDF2',
+          salt: encoder.encode(salt),
+          iterations,
+          hash: 'SHA-256',
+        },
+        baseKey,
+        { name: 'AES-CTR', length: 256 },
+        false,
+        ['decrypt'],
+      );
+      const decryptedBuffer = await crypto.subtle.decrypt(
+        { name: 'AES-CTR', counter, length: 64 },
+        key,
+        data,
+      );
+      return new TextDecoder('utf-8', { fatal: false }).decode(decryptedBuffer);
+    } catch {
+      return '';
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-encrypted-diary]').forEach((root) => {
+    const form = root.querySelector<HTMLFormElement>('[data-quiz-form]');
+    const input = root.querySelector<HTMLInputElement>('[data-answer-input]');
+    const submitBtn = root.querySelector<HTMLInputElement>('[data-submit-btn]');
+    const cipherBox = root.querySelector<HTMLElement>('[data-cipher-box]');
+
+    const ciphertext = root.dataset.ciphertext ?? '';
+    const salt = root.dataset.salt ?? '';
+    const iterations = Number(root.dataset.iterations ?? '250000');
+
+    if (!form || !input || !submitBtn || !cipherBox) return;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const rawVal = input.value.trim();
+      if (!rawVal) return;
+
+      submitBtn.disabled = true;
+      submitBtn.value = '復号中...';
+
+      await new Promise((resolve) => setTimeout(resolve, 20));
+
+      try {
+        const normalizedVal = normalizeInput(rawVal);
+        const decryptedText = await decryptMessage(
+          ciphertext,
+          normalizedVal,
+          salt,
+          iterations,
+        );
+        cipherBox.textContent = decryptedText;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.value = '解答';
+      }
+    });
+  });
+</script>
+
+<style>
+  .quiz-area {
+    text-align: center;
+    margin: 1.5rem auto 2rem;
+    max-width: 620px;
+  }
+
+  .quiz-heading {
+    margin: 0 0 0.75rem;
+    font-weight: bold;
+  }
+
+  .quiz-question {
+    margin: 0.75rem 0 1rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+
+  .quiz-img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 60vh;
+    border: 1px solid #333333;
+    background-color: #ffffff;
+    margin: 1rem auto;
+    padding: 4px;
+    object-fit: contain;
+  }
+
+  .quiz-form {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .quiz-form input[type='text'] {
+    max-width: 100%;
+  }
+
+  .cipher-wrap {
+    margin: 1.2rem auto 0;
+    text-align: left;
+    max-width: 560px;
+  }
+
+  .cipher-box {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: monospace;
+    font-size: 0.85rem;
+    background: #f8f8f8;
+    border: 1px solid #333333;
+    padding: 12px;
+    line-height: 1.65;
+    word-break: break-all;
+    white-space: pre-wrap;
+    min-height: 80px;
+  }
+</style>

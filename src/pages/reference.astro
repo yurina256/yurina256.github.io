@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="参考">
+  <h1>阿部寛-Likeなホームページの先行研究</h1>
+  <ul class="ref-list">
+    <li class="info_block">
+      <div><strong>阿部寛のホームページ</strong></div>
+      <a href="http://abehiroshi.la.coocan.jp/">http://abehiroshi.la.coocan.jp/</a>
+    </li>
+    <li class="info_block">
+      <div><strong>阿部寛のホームページの作り方【Web制作/HTML/CSS/初心者向け】</strong></div>
+      <a href="https://note.com/programming_room/n/ne10164a170e8">
+        https://note.com/programming_room/n/ne10164a170e8
+      </a>
+    </li>
+    <li class="info_block">
+      <div><strong>はさみメンテナンス株式会社のホームページ</strong></div>
+      <a href="https://colopl.co.jp/alicegearaegis/lp/countdown/homepage/">
+        https://colopl.co.jp/alicegearaegis/lp/countdown/homepage/
+      </a>
+    </li>
+  </ul>
+</BaseLayout>
+
+<style>
+  .ref-list {
+    list-style: disc inside;
+    margin: 2rem auto 0;
+    padding: 0;
+    max-width: 760px;
+  }
+
+  .ref-list li div {
+    display: inline;
+  }
+
+  .ref-list li a {
+    display: block;
+    margin-top: 0.4rem;
+    padding-left: 1.2rem;
+  }
+</style>

@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EncryptedDiaryViewer from '../../components/EncryptedDiaryViewer.astro';
+import { formatJapaneseDate, getAllDiaries, type ResolvedDiary } from '../../lib/microcms';
+
+export async function getStaticPaths() {
+  const diaries = await getAllDiaries();
+  return diaries.map((diary) => ({
+    params: { slug: diary.slug },
+    props: { diary },
+  }));
+}
+
+interface Props {
+  diary: ResolvedDiary;
+}
+
+const { diary } = Astro.props;
+---
+
+<BaseLayout title={`日記 - ${diary.title}`}>
+  <div class="back-nav">
+    <a href="/diary/">← 一覧へ戻る</a>
+  </div>
+  <hr />
+
+  <article class="diary-article">
+    <header class="diary-header">
+      <time datetime={diary.date}>{formatJapaneseDate(diary.date)}</time>
+      <h1>{diary.title}</h1>
+    </header>
+
+    {
+      diary.kind === 'encrypted' ? (
+        <EncryptedDiaryViewer
+          quizLabel={diary.quizLabel}
+          quizDifficulty={diary.quizDifficulty}
+          quizQuestion={diary.quizQuestion}
+          quizImageUrl={diary.quizImageUrl}
+          ciphertext={diary.ciphertext}
+          salt={diary.salt}
+          iterations={diary.iterations}
+        />
+      ) : diary.isHtml ? (
+        <div class="diary-body" set:html={diary.bodyHtml} />
+      ) : (
+        <div class="diary-body diary-body-plain">{diary.bodyHtml}</div>
+      )
+    }
+  </article>
+
+  <hr />
+  <div class="page-footer-nav">
+    [ <a href="/diary/">日記一覧へ戻る</a> ] / [ <a href="/">トップへ戻る</a> ]
+  </div>
+</BaseLayout>
+
+<style>
+  .back-nav {
+    margin-top: 1rem;
+  }
+
+  .diary-article {
+    max-width: 760px;
+    margin: 1.5rem auto 2rem;
+  }
+
+  .diary-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .diary-header time {
+    display: block;
+    color: #666666;
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .diary-header h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    line-height: 1.45;
+  }
+
+  .diary-body {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid #333333;
+    padding: 1.25rem 1.5rem;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+  }
+
+  .diary-body-plain {
+    white-space: pre-wrap;
+  }
+
+  .diary-body :global(p) {
+    margin: 0 0 1rem;
+  }
+
+  .diary-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .diary-body :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1rem auto;
+    border: 1px solid #333333;
+  }
+
+  .diary-body :global(pre) {
+    overflow-x: auto;
+    background: #f4f4f4;
+    border: 1px solid #cccccc;
+    padding: 0.75rem;
+  }
+
+  @media screen and (max-width: 600px) {
+    .diary-body {
+      padding: 1rem;
+    }
+  }
+</style>

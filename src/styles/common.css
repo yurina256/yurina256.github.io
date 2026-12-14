@@ -1,0 +1,267 @@
+:root {
+  --sidebar-width: clamp(160px, 18vw, 210px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: sans-serif;
+  color: #000000;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+h1 {
+  margin-top: 2rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+/* サイドバー */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: #ededf8;
+  height: 100vh;
+  width: var(--sidebar-width);
+  border-right: 0.5px solid #000000;
+  padding: 1.5rem 0.75rem 1.5rem 1.25rem;
+}
+
+.sidebar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.sideLink {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  line-height: 1.4;
+}
+
+.sideLink::before {
+  content: '';
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex: 0 0 auto;
+}
+
+.sideLink a {
+  word-break: keep-all;
+}
+
+.sideLink a[aria-current='page'] {
+  font-weight: bold;
+}
+
+.sideLinkTop {
+  color: #fbc4ae;
+}
+
+.sideLinkProfile {
+  color: #66df4b;
+}
+
+.sideLinkWorks {
+  color: aqua;
+}
+
+.sideLinkDiary {
+  color: #c84b35;
+}
+
+.sideLinkLinks {
+  color: #3389d4;
+}
+
+.sideLinkReference {
+  color: #0000ff;
+}
+
+/* メインカラム */
+.mainColumn {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 0 2.5% 3rem;
+  background-image: url('/images/background.png');
+  background-repeat: repeat;
+}
+
+/* トップ・制作物共通の2カラムコンテンツ */
+.content {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.top_header {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 0.5px solid #000000;
+}
+
+.text {
+  padding-left: 1rem;
+  margin-top: 1.5rem;
+  line-height: 1.7;
+}
+
+.leftbox {
+  width: 300px;
+  flex: 0 0 300px;
+  padding-bottom: 2rem;
+}
+
+.leftbox img {
+  display: block;
+  width: 300px;
+  height: auto;
+}
+
+.rightbox {
+  flex: 1;
+  min-width: 0;
+  padding-left: 0.5rem;
+}
+
+.info_block {
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 0.5px solid #000000;
+  overflow-wrap: anywhere;
+}
+
+.cat {
+  font-weight: bold;
+  padding-left: 1rem;
+  margin: 0;
+  list-style: disc inside;
+}
+
+.info_text {
+  padding: 0.75rem 1rem 0.25rem 4.5em;
+  line-height: 1.6;
+}
+
+.new-badge {
+  color: #ff0000;
+}
+
+.text_works {
+  padding-left: 1rem;
+  line-height: 1.7;
+}
+
+/* レトロ表組み */
+.retro-table {
+  width: min(100%, 760px);
+  margin: 1.75rem auto 0;
+  border-collapse: collapse;
+  background-color: rgba(255, 255, 255, 0.35);
+}
+
+.retro-table th,
+.retro-table td {
+  border: 1px solid #333333;
+  padding: 0.55rem 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.retro-table-header {
+  font-weight: bold;
+  background-color: rgba(237, 237, 248, 0.7);
+}
+
+.page-footer-nav {
+  font-size: 0.85rem;
+  color: #555555;
+  text-align: center;
+  margin-top: 2rem;
+}
+
+/* レスポンシブ調整 */
+@media screen and (max-width: 768px) {
+  body {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+    border-right: none;
+    border-bottom: 0.5px solid #000000;
+    padding: 0.75rem 1rem;
+  }
+
+  .sidebar-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem 1.25rem;
+  }
+
+  .mainColumn {
+    margin-left: 0;
+    width: 100%;
+    min-height: auto;
+    flex: 1;
+    padding: 0 1rem 2.5rem;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .content {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .leftbox {
+    width: 100%;
+    max-width: 300px;
+    flex: 0 0 auto;
+    padding-bottom: 0.5rem;
+  }
+
+  .rightbox {
+    width: 100%;
+    padding-left: 0;
+  }
+
+  .info_text {
+    padding: 0.6rem 0.5rem 0.25rem 1.5rem;
+  }
+
+  .text_works {
+    padding-left: 0;
+  }
+}

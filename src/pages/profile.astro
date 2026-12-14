@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="プロフィール">
+  <h1>東雲 ゆりなのプロフィール</h1>
+  <table class="profile-table">
+    <tbody>
+      <tr>
+        <td class="label">本名</td>
+        <td>***</td>
+      </tr>
+      <tr>
+        <td class="label">生年月日</td>
+        <td>2004年4月24日 牡牛座 申年</td>
+      </tr>
+      <tr>
+        <td class="label">血液型</td>
+        <td>A型</td>
+      </tr>
+      <tr>
+        <td class="label">出身地</td>
+        <td>青森県青森市</td>
+      </tr>
+      <tr>
+        <td class="label">趣味</td>
+        <td>†インターネット†</td>
+      </tr>
+      <tr>
+        <td class="label">座右の銘</td>
+        <td>事実は小説より奇なり</td>
+      </tr>
+      <tr>
+        <td class="label">長所</td>
+        <td>どこでも寝られる</td>
+      </tr>
+      <tr>
+        <td class="label">短所</td>
+        <td>どこでも寝てしまう</td>
+      </tr>
+      <tr>
+        <td class="label">目標</td>
+        <td>生き残る</td>
+      </tr>
+    </tbody>
+  </table>
+</BaseLayout>
+
+<style>
+  .profile-table {
+    width: min(100%, 760px);
+    margin: 2rem auto 0;
+    border-collapse: collapse;
+  }
+
+  .profile-table td {
+    padding: 0.75rem 1rem;
+    vertical-align: top;
+  }
+
+  .profile-table td.label {
+    width: 9rem;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  @media screen and (max-width: 600px) {
+    .profile-table td {
+      padding: 0.65rem 0.5rem;
+    }
+
+    .profile-table td.label {
+      width: auto;
+    }
+  }
+</style>
