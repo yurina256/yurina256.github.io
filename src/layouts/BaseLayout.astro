@@ -4,12 +4,27 @@ import '../styles/common.css';
 
 interface Props {
   title?: string;
+  description?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  twitterCard?: 'summary' | 'summary_large_image';
 }
 
-const { title } = Astro.props;
-const pageTitle = title
-  ? `東雲 ゆりなのホームページ - ${title}`
-  : '東雲 ゆりなのホームページ';
+const {
+  title,
+  description = '東雲 ゆりなのホームページ。プロフィール、制作物、日記など。',
+  ogImage = '/images/ogp.jpg',
+  ogType = 'website',
+  twitterCard = 'summary',
+} = Astro.props;
+
+const siteName = '東雲 ゆりなのホームページ';
+const pageTitle = title ? `${siteName} - ${title}` : siteName;
+const siteOrigin = Astro.site ?? new URL('https://yurina256.net');
+const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
+const ogImageUrl = /^https?:\/\//i.test(ogImage)
+  ? ogImage
+  : new URL(ogImage, siteOrigin).toString();
 ---
 
 <!doctype html>
@@ -18,6 +33,25 @@ const pageTitle = title
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content="ja_JP" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content={twitterCard} />
+    <meta name="twitter:site" content="@yurina256" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
     <slot name="head" />
   </head>
   <body>

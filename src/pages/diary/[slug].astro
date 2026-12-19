@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EncryptedDiaryViewer from '../../components/EncryptedDiaryViewer.astro';
+import { htmlToPlainText } from '../../lib/crypto';
 import { formatJapaneseDate, getAllDiaries, type ResolvedDiary } from '../../lib/microcms';
 
 export async function getStaticPaths() {
@@ -16,9 +17,51 @@ interface Props {
 }
 
 const { diary } = Astro.props;
+
+function truncate(text: string, maxLength = 120): string {
+  const singleLine = text.replace(/\s+/g, ' ').trim();
+  if (singleLine.length <= maxLength) return singleLine;
+  return `${singleLine.slice(0, maxLength - 1)}…`;
+}
+
+function extractFirstImageUrl(html: string): string | undefined {
+  const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  return match?.[1];
+}
+
+let ogDescription: string;
+let ogImage: string | undefined;
+let twitterCard: 'summary' | 'summary_large_image' = 'summary';
+
+if (diary.kind === 'encrypted') {
+  const quizMeta = diary.quizDifficulty
+    ? `${diary.quizLabel} (難易度:${diary.quizDifficulty})`
+    : diary.quizLabel;
+  ogDescription = diary.quizQuestion
+    ? truncate(`${quizMeta} / ${diary.quizQuestion}`)
+    : `${quizMeta} — 答えを入力すると日記が読めます。`;
+  if (diary.quizImageUrl) {
+    ogImage = diary.quizImageUrl;
+    twitterCard = 'summary_large_image';
+  }
+} else {
+  const plain = htmlToPlainText(diary.bodyHtml);
+  ogDescription = plain ? truncate(plain) : `${formatJapaneseDate(diary.date)}の日記。`;
+  const firstImg = extractFirstImageUrl(diary.bodyHtml);
+  if (firstImg) {
+    ogImage = firstImg;
+    twitterCard = 'summary_large_image';
+  }
+}
 ---
 
-<BaseLayout title={`日記 - ${diary.title}`}>
+<BaseLayout
+  title={`日記 - ${diary.title}`}
+  description={ogDescription}
+  ogImage={ogImage}
+  ogType="article"
+  twitterCard={twitterCard}
+>
   <div class="back-nav">
     <a href="/diary/">← 一覧へ戻る</a>
   </div>
