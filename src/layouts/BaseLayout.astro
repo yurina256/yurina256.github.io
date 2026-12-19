@@ -4,6 +4,7 @@ import '../styles/common.css';
 
 interface Props {
   title?: string;
+  fullTitle?: string;
   description?: string;
   ogImage?: string;
   ogType?: 'website' | 'article';
@@ -12,6 +13,7 @@ interface Props {
 
 const {
   title,
+  fullTitle,
   description = '東雲 ゆりなのホームページ。プロフィール、制作物、日記など。',
   ogImage = '/images/ogp.jpg',
   ogType = 'website',
@@ -19,7 +21,7 @@ const {
 } = Astro.props;
 
 const siteName = '東雲 ゆりなのホームページ';
-const pageTitle = title ? `${siteName} - ${title}` : siteName;
+const pageTitle = fullTitle ?? (title ? `${siteName} - ${title}` : siteName);
 const siteOrigin = Astro.site ?? new URL('https://yurina256.net');
 const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
 const ogImageUrl = /^https?:\/\//i.test(ogImage)
